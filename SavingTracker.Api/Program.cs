@@ -6,8 +6,13 @@ using SavingTracker.Data;
 using SavingTracker.Data.Context;
 using SavingTracker.Data.Models;
 using SavingTraker.App;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
 builder.Configuration.AddKeyPerFile("/secrets", optional: true, reloadOnChange: true);
 
 // Add services to the container.

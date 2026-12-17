@@ -35,6 +35,7 @@ services:
       - postgres
     networks:
       - savingtracker-net
+      - logging
     volumes:
      - ./Keys:/app/DataProtection-Keys
 
@@ -65,3 +66,5 @@ volumes:
 networks:
   savingtracker-net:
     driver: bridge
+  logging:
+    external: true
