@@ -56,6 +56,7 @@ services:
       - savingtracker.api
     networks:
       - savingtracker-net
+      - logging
     volumes:
       - ./Keys:/app/DataProtection-Keys
 
