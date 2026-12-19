@@ -51,6 +51,22 @@ namespace SavingTraker.App.Services
             summary.PeriodIncome = summary.MemberSummaries.Sum(m => m.PeriodFee);
             summary.TotalPeriods = GetTotalPeriods(savingsPlan.StartDate, frequency);
 
+            summary.TotalInterest = await db.Interests
+                .Where(i => i.SavingsPlanId == savingPlanId)
+                .SumAsync(i => i.Amount, cancellationToken);
+            summary.TotalWithdrawn = await db.Withdrawals
+                .Where(w => w.SavingsPlanId == savingPlanId)
+                .SumAsync(w => w.Amount, cancellationToken);
+            summary.TotalCardExpenses = await db.CardExpenses
+                .Where(ce => ce.SavingsPlanId == savingPlanId)
+                .SumAsync(ce => ce.Amount, cancellationToken);
+            summary.TotalReturned = await db.ReturnDeposits
+                .Where(r => r.SavingsPlanId == savingPlanId)
+                .SumAsync(r => r.Amount, cancellationToken);
+            summary.ExpectedReturn = summary.TotalWithdrawn - summary.TotalCardExpenses;
+            summary.OutstandingReturn = summary.ExpectedReturn - summary.TotalReturned;
+            summary.AccountBalance = summary.TotalContribution + summary.TotalInterest - summary.TotalWithdrawn + summary.TotalReturned;
+
             return summary;
         }
 

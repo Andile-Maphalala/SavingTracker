@@ -25,6 +25,20 @@ namespace SavingTracker.Data
                 if (scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.GetPendingMigrations().Count() > 0)
                     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 
+                // Seed default expense categories if none exist
+                if (!dbContext.ExpenseCategories.Any())
+                {
+                    dbContext.ExpenseCategories.AddRange(
+                        new ExpenseCategory { Name = "Fast Food" },
+                        new ExpenseCategory { Name = "Groceries" },
+                        new ExpenseCategory { Name = "Tolls" },
+                        new ExpenseCategory { Name = "Fuel" },
+                        new ExpenseCategory { Name = "Accommodation" },
+                        new ExpenseCategory { Name = "Other" }
+                    );
+                    await dbContext.SaveChangesAsync();
+                }
+
                 // Create default roles
                 var roles = new[] { "Admin", "Member" };
                 foreach (var role in roles)

@@ -15,6 +15,11 @@ namespace SavingTracker.Data.Context
         public virtual DbSet<ContributionType> ContributionTypes { get; set; }
         public virtual DbSet<SavingsPlan> SavingsPlans { get; set; }
         public virtual DbSet<UserSavingsPlan> UserSavingsPlans { get; set; }
+        public virtual DbSet<ExpenseCategory> ExpenseCategories { get; set; }
+        public virtual DbSet<Withdrawal> Withdrawals { get; set; }
+        public virtual DbSet<CardExpense> CardExpenses { get; set; }
+        public virtual DbSet<Interest> Interests { get; set; }
+        public virtual DbSet<ReturnDeposit> ReturnDeposits { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -25,6 +30,11 @@ namespace SavingTracker.Data.Context
             modelBuilder.ApplyConfiguration(new ContributionTypeConfiguration());
             modelBuilder.ApplyConfiguration(new SavingsPlanConfiguration());
             modelBuilder.ApplyConfiguration(new UserSavingsPlanConfiguration());
+            modelBuilder.ApplyConfiguration(new ExpenseCategoryConfiguration());
+            modelBuilder.ApplyConfiguration(new WithdrawalConfiguration());
+            modelBuilder.ApplyConfiguration(new CardExpenseConfiguration());
+            modelBuilder.ApplyConfiguration(new InterestConfiguration());
+            modelBuilder.ApplyConfiguration(new ReturnDepositConfiguration());
 
             OnModelCreatingPartial(modelBuilder);
         }
