@@ -1,0 +1,49 @@
+@page "/cardexpense";
+@attribute [Authorize]
+
+@using SavingTracker.UI.Components.CustomComponents
+@using SavingTracker.UI.Models.CRUDs
+@using SavingTracker.UI.Models.Common
+@using SavingTraker.App.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@inject IDialogService dialogService
+@inject ICardExpenseService service
+
+<MudPaper Class="p-4">
+    <AutoTable @ref="tableRef" TItem="CardExpenseModel" OnAction="Actions" LoadData="LoadData" />
+</MudPaper>
+
+@code {
+    AutoTable<CardExpenseModel> tableRef;
+    private List<CardExpenseModel> Data = new List<CardExpenseModel>();
+
+    private async Task Actions(ActionModel<CardExpenseModel> item)
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        if (item.Mode == Models.Enums.FormModeEnum.Create)
+        {
+            item.Item = new CardExpenseModel { Date = DateTime.Today };
+        }
+
+        var parameters = new DialogParameters<Edit>
+        {
+            { x => x.Model, item.Item },
+            { x => x.FormMode, item.Mode }
+        };
+
+        var dialog = await dialogService.ShowAsync<Edit>(item.Mode.ToString(), parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await tableRef?.RefreshTable();
+        }
+    }
+
+    private async Task<List<CardExpenseModel>> LoadData()
+    {
+        Data = await service.GetAll(appCancellation.Token);
+        return Data;
+    }
+}

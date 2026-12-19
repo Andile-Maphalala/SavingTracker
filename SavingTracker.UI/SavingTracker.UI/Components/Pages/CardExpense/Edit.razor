@@ -1,0 +1,87 @@
+@using SavingTracker.UI.Models.CRUDs
+@using SavingTracker.UI.Models.Enums
+@using SavingTracker.UI.Models.Lookups
+@using SavingTracker.UI.Services.Helpers
+@using SavingTraker.App.Interfaces
+
+@inject ICardExpenseService service
+@inject IExpenseCategoryService expenseCategoryService
+@inject IWithdrawalService withdrawalService
+@inject ISavingsPlanService savingsPlanService
+
+<AutoForm TModel="CardExpenseModel" Model="Model" FormMode="FormMode" OnSubmit="Submit" OnCancel="Cancel">
+    <MudGrid>
+        <MudItem xs="12" sm="12">
+            <AutoSelect @bind-Value="Model.SavingsPlanId" Items="SavingsPlans" Label="Savings Plan" For="@(() => Model.SavingsPlanId)" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField @bind-Value="Model.Description" Label="Description" For="@(() => Model.Description)" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField @bind-Value="Model.Amount" Label="Amount" For="@(() => Model.Amount)" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudDatePicker @bind-Date="Model.Date" Label="Purchase Date" ShowToolbar="false" DateFormat="@Model.GetDateFormat(nameof(Model.Date))" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <AutoSelect @bind-Value="Model.ExpenseCategoryId" Items="Categories" Label="Category" For="@(() => Model.ExpenseCategoryId)" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="12">
+            <MudSelect T="int?" @bind-Value="Model.WithdrawalId" Label="Withdrawal (optional)" Variant="Variant.Outlined" Clearable="true">
+                @foreach (var withdrawal in Withdrawals)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)withdrawal.Id)">@withdrawal.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+</AutoForm>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public CardExpenseModel Model { get; set; } = new CardExpenseModel();
+
+    [Parameter]
+    public FormModeEnum FormMode { get; set; }
+
+    private List<LookUpModel> Categories = new List<LookUpModel>();
+    private List<LookUpModel> Withdrawals = new List<LookUpModel>();
+    private List<LookUpModel> SavingsPlans = new List<LookUpModel>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var plans = await savingsPlanService.GetAll(appCancellation.Token);
+            SavingsPlans = plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+
+            var categories = await expenseCategoryService.GetAll(appCancellation.Token);
+            Categories = categories.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+
+            var withdrawals = await withdrawalService.GetAll(appCancellation.Token);
+            Withdrawals = withdrawals.Select(x => new LookUpModel { Id = x.Id, Name = $"{x.Date:dd/MM/yyyy} — R{x.Amount:N0}" }).ToList();
+
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Submit()
+    {
+        int result = 0;
+        switch (FormMode)
+        {
+            case FormModeEnum.Delete:
+                result = await service.Delete(Model.Id, appCancellation.Token);
+                break;
+            default:
+                result = await service.UpSert(Model, appCancellation.Token);
+                break;
+        }
+        MudDialog.Close(DialogResult.Ok(result));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

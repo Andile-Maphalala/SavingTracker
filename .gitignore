@@ -363,3 +363,9 @@ MigrationBackup/
 FodyWeavers.xsd
 *.env
 *.xml
+
+# SSH keys — never commit (used for SSH access to this server)
+github_actions
+github_actions.pub
+git_actions*
+github_at*

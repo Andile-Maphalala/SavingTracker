@@ -26,6 +26,16 @@ namespace SavingTracker.UI.Services
                 .TwoWays();
             config.NewConfig<LookUpModel, LookUpDto>()
                 .TwoWays();
+            config.NewConfig<ExpenseCategoryModel, ExpenseCategoryDto>()
+                .TwoWays();
+            config.NewConfig<InterestModel, InterestDto>()
+                .TwoWays();
+            config.NewConfig<WithdrawalModel, WithdrawalDto>()
+                .TwoWays();
+            config.NewConfig<CardExpenseModel, CardExpenseDto>()
+                .TwoWays();
+            config.NewConfig<ReturnDepositModel, ReturnDepositDto>()
+                .TwoWays();
         }
     }
 }

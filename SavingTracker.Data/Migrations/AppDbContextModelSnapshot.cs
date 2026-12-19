@@ -235,6 +235,45 @@ namespace SavingTracker.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("SavingTracker.Data.Models.CardExpense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("ExpenseCategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SavingsPlanId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WithdrawalId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseCategoryId");
+
+                    b.HasIndex("SavingsPlanId");
+
+                    b.HasIndex("WithdrawalId");
+
+                    b.ToTable("CardExpense", (string)null);
+                });
+
             modelBuilder.Entity("SavingTracker.Data.Models.Contribution", b =>
                 {
                     b.Property<int>("Id")
@@ -283,6 +322,56 @@ namespace SavingTracker.Data.Migrations
                     b.ToTable("ContributionType", (string)null);
                 });
 
+            modelBuilder.Entity("SavingTracker.Data.Models.ExpenseCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExpenseCategory", (string)null);
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.Interest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Bank")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("SavingsPlanId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SavingsPlanId");
+
+                    b.ToTable("Interest", (string)null);
+                });
+
             modelBuilder.Entity("SavingTracker.Data.Models.Member", b =>
                 {
                     b.Property<int>("Id")
@@ -309,6 +398,34 @@ namespace SavingTracker.Data.Migrations
                     b.HasIndex("SavingsPlanId");
 
                     b.ToTable("Member", (string)null);
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.ReturnDeposit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("SavingsPlanId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SavingsPlanId");
+
+                    b.ToTable("ReturnDeposit", (string)null);
                 });
 
             modelBuilder.Entity("SavingTracker.Data.Models.SavingsPlan", b =>
@@ -368,6 +485,34 @@ namespace SavingTracker.Data.Migrations
                     b.ToTable("UserSavingsPlans");
                 });
 
+            modelBuilder.Entity("SavingTracker.Data.Models.Withdrawal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("SavingsPlanId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SavingsPlanId");
+
+                    b.ToTable("Withdrawal", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -419,6 +564,32 @@ namespace SavingTracker.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SavingTracker.Data.Models.CardExpense", b =>
+                {
+                    b.HasOne("SavingTracker.Data.Models.ExpenseCategory", "ExpenseCategory")
+                        .WithMany("CardExpenses")
+                        .HasForeignKey("ExpenseCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SavingTracker.Data.Models.SavingsPlan", "SavingsPlan")
+                        .WithMany()
+                        .HasForeignKey("SavingsPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SavingTracker.Data.Models.Withdrawal", "Withdrawal")
+                        .WithMany("CardExpenses")
+                        .HasForeignKey("WithdrawalId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("ExpenseCategory");
+
+                    b.Navigation("SavingsPlan");
+
+                    b.Navigation("Withdrawal");
+                });
+
             modelBuilder.Entity("SavingTracker.Data.Models.Contribution", b =>
                 {
                     b.HasOne("SavingTracker.Data.Models.Member", "Member")
@@ -428,6 +599,17 @@ namespace SavingTracker.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Member");
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.Interest", b =>
+                {
+                    b.HasOne("SavingTracker.Data.Models.SavingsPlan", "SavingsPlan")
+                        .WithMany()
+                        .HasForeignKey("SavingsPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SavingsPlan");
                 });
 
             modelBuilder.Entity("SavingTracker.Data.Models.Member", b =>
@@ -445,6 +627,17 @@ namespace SavingTracker.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("ContributionType");
+
+                    b.Navigation("SavingsPlan");
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.ReturnDeposit", b =>
+                {
+                    b.HasOne("SavingTracker.Data.Models.SavingsPlan", "SavingsPlan")
+                        .WithMany()
+                        .HasForeignKey("SavingsPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("SavingsPlan");
                 });
@@ -468,6 +661,17 @@ namespace SavingTracker.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SavingTracker.Data.Models.Withdrawal", b =>
+                {
+                    b.HasOne("SavingTracker.Data.Models.SavingsPlan", "SavingsPlan")
+                        .WithMany()
+                        .HasForeignKey("SavingsPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SavingsPlan");
+                });
+
             modelBuilder.Entity("SavingTracker.Data.Models.ApplicationUser", b =>
                 {
                     b.Navigation("UserSavingsPlans");
@@ -476,6 +680,11 @@ namespace SavingTracker.Data.Migrations
             modelBuilder.Entity("SavingTracker.Data.Models.ContributionType", b =>
                 {
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.ExpenseCategory", b =>
+                {
+                    b.Navigation("CardExpenses");
                 });
 
             modelBuilder.Entity("SavingTracker.Data.Models.Member", b =>
@@ -488,6 +697,11 @@ namespace SavingTracker.Data.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("UserSavingsPlans");
+                });
+
+            modelBuilder.Entity("SavingTracker.Data.Models.Withdrawal", b =>
+                {
+                    b.Navigation("CardExpenses");
                 });
 #pragma warning restore 612, 618
         }

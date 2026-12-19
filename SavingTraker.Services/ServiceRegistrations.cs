@@ -16,6 +16,11 @@ namespace SavingTraker.App
             // Business Logic Services
             services.AddScoped<IContributionService, ContributionService>();
             services.AddScoped<IMemberService, MemberService>();
+            services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
+            services.AddScoped<IInterestService, InterestService>();
+            services.AddScoped<IWithdrawalService, WithdrawalService>();
+            services.AddScoped<ICardExpenseService, CardExpenseService>();
+            services.AddScoped<IReturnDepositService, ReturnDepositService>();
             services.AddScoped<IContributionTypeService, ContributionTypeService>();
             services.AddScoped<ISavingsPlanService, SavingsPlanService>();
             services.AddScoped<IDashboardService, DashboardService>();

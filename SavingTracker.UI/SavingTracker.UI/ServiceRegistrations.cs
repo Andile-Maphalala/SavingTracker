@@ -28,6 +28,11 @@ namespace SavingTracker.UI
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IUserSavingsPlanService, UserSavingsPlanService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
+            services.AddScoped<IInterestService, InterestService>();
+            services.AddScoped<IWithdrawalService, WithdrawalService>();
+            services.AddScoped<ICardExpenseService, CardExpenseService>();
+            services.AddScoped<IReturnDepositService, ReturnDepositService>();
 
             return services;
         }

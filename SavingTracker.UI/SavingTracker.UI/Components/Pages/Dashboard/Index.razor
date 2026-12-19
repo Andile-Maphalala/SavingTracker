@@ -56,6 +56,21 @@
                         <MudItem xs="12" sm="6" md="4" lg="3">
                             <CardSkeleton />
                         </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="3">
+                            <CardSkeleton />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <CardSkeleton />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <CardSkeleton />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <CardSkeleton />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <CardSkeleton />
+                        </MudItem>
                     }
                     else
                     {
@@ -73,6 +88,24 @@
                         </MudItem>
                         <MudItem xs="12" sm="6" md="4" lg="3">
                             <TotalNumber Total="Data.TotalPeriods" Description="Periods" ComponentColor="@Colors.Cyan.Default" Icon="@Icons.Material.Filled.CalendarMonth" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.TotalInterest" Description="Interest Earned" ComponentColor="@Colors.Teal.Default" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.TotalWithdrawn" Description="Withdrawn" ComponentColor="@Colors.Purple.Default" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.TotalCardExpenses" Description="Card Spent" ComponentColor="@Colors.Pink.Default" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.TotalReturned" Description="Returned" ComponentColor="@Colors.Indigo.Default" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.OutstandingReturn" Description="Still To Return" ComponentColor="@Colors.Orange.Default" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="4" lg="2">
+                            <Total TotalValue="Data.AccountBalance" Description="Account Balance" ComponentColor="@Colors.LightBlue.Default" />
                         </MudItem>
                     }
                 </MudGrid>
