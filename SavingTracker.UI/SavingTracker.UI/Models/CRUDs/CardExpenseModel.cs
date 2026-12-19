@@ -16,7 +16,7 @@ namespace SavingTracker.UI.Models.CRUDs
         [CustomColumn(DisplayName = "Category Id", Order = 2, Visible = false)]
         public int ExpenseCategoryId { get; set; }
 
-        [CustomColumn(DisplayName = "Date", Order = 3, FormatString = "dd/MM/yyyy")]
+        [CustomColumn(DisplayName = "Date", Order = 3, FormatString = "d MMMM yyyy")]
         public DateTime? Date { get; set; }
 
         [CustomColumn(DisplayName = "Description", Order = 4)]

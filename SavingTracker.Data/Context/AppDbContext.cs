@@ -20,6 +20,7 @@ namespace SavingTracker.Data.Context
         public virtual DbSet<CardExpense> CardExpenses { get; set; }
         public virtual DbSet<Interest> Interests { get; set; }
         public virtual DbSet<ReturnDeposit> ReturnDeposits { get; set; }
+        public virtual DbSet<Bank> Banks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -35,6 +36,7 @@ namespace SavingTracker.Data.Context
             modelBuilder.ApplyConfiguration(new CardExpenseConfiguration());
             modelBuilder.ApplyConfiguration(new InterestConfiguration());
             modelBuilder.ApplyConfiguration(new ReturnDepositConfiguration());
+            modelBuilder.ApplyConfiguration(new BankConfiguration());
 
             OnModelCreatingPartial(modelBuilder);
         }

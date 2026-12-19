@@ -1,0 +1,116 @@
+@using SavingTracker.UI.Models.CRUDs
+@using SavingTracker.UI.Models.Enums
+@using SavingTracker.UI.Models.Lookups
+@using SavingTracker.UI.Services.Helpers
+@using SavingTraker.App.Interfaces
+
+@inject IInterestService service
+@inject ISavingsPlanService savingsPlanService
+@inject IBankService bankService
+
+<AutoForm TModel="InterestModel" Model="Model" FormMode="FormMode" OnSubmit="Submit" OnCancel="Cancel">
+    <MudGrid Spacing="2">
+        <MudItem xs="12" sm="6">
+            <AutoSelect @bind-Value="Model.SavingsPlanId" Items="SavingsPlans" Label="Savings Plan" For="@(() => Model.SavingsPlanId)" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudSelect T="int?" @bind-Value="Model.BankId" Label="Bank (optional)" Variant="Variant.Outlined" Clearable="true">
+                @foreach (var bank in Banks)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)bank.Id)">@bank.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        @foreach (var item in Models)
+        {
+            <MudItem xs="12" sm="4">
+                <MudTextField @bind-Value="item.Amount" Label="Amount" For="@(() => item.Amount)" Required="true" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
+            </MudItem>
+
+            <MudItem xs="12" sm="4">
+                <MudDatePicker @bind-Date="item.Date" Label="Interest Date" ShowToolbar="false" DateFormat="@item.GetDateFormat(nameof(item.Date))" />
+            </MudItem>
+
+            <MudItem xs="12" sm="3">
+                <MudTextField @bind-Value="item.Note" Label="Note" For="@(() => item.Note)" Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="12" sm="1" Class="d-flex align-end justify-end">
+                <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Color="Color.Primary" OnClick="@(() => Duplicate(item))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => RemoveRow(item))" />
+            </MudItem>
+        }
+
+        <MudItem xs="12">
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRow">
+                Add Another
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</AutoForm>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public FormModeEnum FormMode { get; set; }
+
+    private List<InterestModel> Models = new List<InterestModel>();
+
+    private InterestModel Model = new InterestModel();
+
+    private List<LookUpModel> SavingsPlans = new List<LookUpModel>();
+    private List<LookUpModel> Banks = new List<LookUpModel>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var plans = await savingsPlanService.GetAll(appCancellation.Token);
+            SavingsPlans = plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+
+            var banks = await bankService.GetAll(appCancellation.Token);
+            Banks = banks.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Submit()
+    {
+        foreach (var model in Models)
+        {
+            model.SavingsPlanId = Model.SavingsPlanId;
+            model.BankId = Model.BankId;
+        }
+        var result = await service.BulkUpsert(Models, appCancellation.Token);
+
+        MudDialog.Close(DialogResult.Ok(result));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private void AddRow()
+    {
+        Models.Add(new InterestModel { Date = DateTime.Now });
+    }
+
+    private void Duplicate(InterestModel item)
+    {
+        Models.Add(new InterestModel
+        {
+            Amount = item.Amount,
+            Date = item.Date,
+            Note = item.Note
+        });
+    }
+
+    private void RemoveRow(InterestModel item)
+    {
+        int index = Models.IndexOf(item);
+        if (index >= 0 && index < Models.Count)
+            Models.RemoveAt(index);
+    }
+}

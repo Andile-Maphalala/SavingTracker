@@ -40,5 +40,12 @@ namespace SavingTracker.UI.Services
             var result = await apiClient.ApiInterestUpSertAsync(dto, cancellationToken);
             return result;
         }
+
+        public async Task<List<int>> BulkUpsert(List<InterestModel> models, CancellationToken cancellationToken)
+        {
+            var dtos = mapper.Map<List<InterestDto>>(models);
+            var result = await apiClient.ApiInterestBulkUpsertAsync(dtos, cancellationToken);
+            return result.ToList();
+        }
     }
 }

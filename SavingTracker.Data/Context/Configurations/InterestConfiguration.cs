@@ -29,15 +29,19 @@ namespace SavingTracker.Data.Context
                 .IsRequired(false)
                 .HasMaxLength(500);
 
-            builder.Property(i => i.Bank)
-                .IsRequired(false)
-                .HasMaxLength(100);
+            builder.Property(i => i.BankId)
+                .IsRequired(false);
 
             //Relationships
             builder.HasOne(i => i.SavingsPlan)
                 .WithMany()
                 .HasForeignKey(i => i.SavingsPlanId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(i => i.Bank)
+                .WithMany(b => b.Interests)
+                .HasForeignKey(i => i.BankId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

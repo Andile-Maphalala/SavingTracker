@@ -9,6 +9,10 @@
         {
             <MudAlert Severity="Severity.Error" Variant="Variant.Filled">Are you sure you want to delete the following Data</MudAlert>
         }
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mt-2">@ErrorMessage</MudAlert>
+        }
         <MudCardContent>
             @ChildContent
         </MudCardContent>
@@ -53,6 +57,8 @@
 
     private MudForm? Form { get; set; }
 
+    private string ErrorMessage { get; set; } = string.Empty;
+
     private string ButtonDescription { get; set; } = "Submit";
     private Color ButtonColor { get; set; } = Color.Primary;
     protected override void OnInitialized()
@@ -79,14 +85,71 @@
 
     private async Task Submit()
     {
+        ErrorMessage = string.Empty;
         if (Form is not null)
         {
             await Form.Validate();
             if (Form.IsValid)
             {
-                await OnSubmit.InvokeAsync(Model);
+                try
+                {
+                    await OnSubmit.InvokeAsync(Model);
+                }
+                catch (Exception ex)
+                {
+                    // Keep the dialog alive and show the error instead of
+                    // letting the exception kill the Blazor circuit.
+                    ErrorMessage = GetErrorMessage(ex);
+                }
             }
         }
+    }
+
+    private static string GetErrorMessage(Exception ex)
+    {
+        if (ex is SavingTracker.ApiClient.ApiException apiEx && !string.IsNullOrEmpty(apiEx.Response))
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(apiEx.Response);
+                if (doc.RootElement.TryGetProperty("errors", out var errors))
+                {
+                    var messages = new List<string>();
+                    foreach (var prop in errors.EnumerateObject())
+                    {
+                        foreach (var e in prop.Value.EnumerateArray())
+                        {
+                            var message = e.GetString();
+                            if (!string.IsNullOrEmpty(message))
+                            {
+                                messages.Add(message);
+                            }
+                        }
+                    }
+                    if (messages.Count > 0)
+                    {
+                        return string.Join(" ", messages);
+                    }
+                }
+                if (doc.RootElement.TryGetProperty("title", out var title))
+                {
+                    return title.GetString() ?? ex.Message;
+                }
+            }
+            catch
+            {
+                // Fall through to the raw message
+            }
+        }
+
+        var current = ex;
+        var message2 = current.Message;
+        while (current.InnerException != null)
+        {
+            current = current.InnerException;
+            message2 = current.Message;
+        }
+        return message2;
     }
 
     private async Task Cancel()

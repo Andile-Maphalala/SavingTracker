@@ -33,6 +33,7 @@ namespace SavingTracker.UI
             services.AddScoped<IWithdrawalService, WithdrawalService>();
             services.AddScoped<ICardExpenseService, CardExpenseService>();
             services.AddScoped<IReturnDepositService, ReturnDepositService>();
+            services.AddScoped<IBankService, BankService>();
 
             return services;
         }

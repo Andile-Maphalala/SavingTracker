@@ -38,6 +38,13 @@ namespace SavingTracker.Api.Controllers
             return Ok(result);
         }
 
+        [HttpPost(nameof(BulkUpsert))]
+        public async Task<ActionResult<List<int>>> BulkUpsert([FromBody] List<InterestDto> dtos, CancellationToken cancellationToken)
+        {
+            var result = await service.BulkUpsert(dtos, cancellationToken);
+            return Ok(result);
+        }
+
         [HttpDelete(nameof(Delete))]
         public async Task<ActionResult<int>> Delete(int id, CancellationToken cancellationToken)
         {

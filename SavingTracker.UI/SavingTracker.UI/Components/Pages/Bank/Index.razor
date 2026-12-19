@@ -1,0 +1,49 @@
+@page "/banks";
+@attribute [Authorize]
+
+@using SavingTracker.UI.Components.CustomComponents
+@using SavingTracker.UI.Models.CRUDs
+@using SavingTracker.UI.Models.Common
+@using SavingTraker.App.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@inject IDialogService dialogService
+@inject IBankService service
+
+<MudPaper Class="p-4">
+    <AutoTable @ref="tableRef" TItem="BankModel" OnAction="Actions" LoadData="LoadData" />
+</MudPaper>
+
+@code {
+    AutoTable<BankModel> tableRef;
+    private List<BankModel> Data = new List<BankModel>();
+
+    private async Task Actions(ActionModel<BankModel> item)
+    {
+        var options = new DialogOptions { CloseOnEscapeKey = true };
+        if (item.Mode == Models.Enums.FormModeEnum.Create)
+        {
+            item.Item = new BankModel();
+        }
+
+        var parameters = new DialogParameters<Edit>
+        {
+            { x => x.Model, item.Item },
+            { x => x.FormMode, item.Mode }
+        };
+
+        var dialog = await dialogService.ShowAsync<Edit>(item.Mode.ToString(), parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await tableRef?.RefreshTable();
+        }
+    }
+
+    private async Task<List<BankModel>> LoadData()
+    {
+        Data = await service.GetAll(appCancellation.Token);
+        return Data;
+    }
+}
