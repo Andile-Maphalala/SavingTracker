@@ -21,6 +21,7 @@ namespace SavingTraker.App
             services.AddScoped<IWithdrawalService, WithdrawalService>();
             services.AddScoped<ICardExpenseService, CardExpenseService>();
             services.AddScoped<IReturnDepositService, ReturnDepositService>();
+            services.AddScoped<IBankService, BankService>();
             services.AddScoped<IContributionTypeService, ContributionTypeService>();
             services.AddScoped<ISavingsPlanService, SavingsPlanService>();
             services.AddScoped<IDashboardService, DashboardService>();

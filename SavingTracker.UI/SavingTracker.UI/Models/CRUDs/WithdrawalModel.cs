@@ -10,7 +10,7 @@ namespace SavingTracker.UI.Models.CRUDs
         [CustomColumn(DisplayName = "Savings Plan Id", Order = 1, Visible = false)]
         public int SavingsPlanId { get; set; }
 
-        [CustomColumn(DisplayName = "Date", Order = 2, FormatString = "dd/MM/yyyy")]
+        [CustomColumn(DisplayName = "Date", Order = 2, FormatString = "d MMMM yyyy")]
         public DateTime? Date { get; set; }
 
         [CustomColumn(DisplayName = "Amount", Order = 3, FormatString = "N2")]

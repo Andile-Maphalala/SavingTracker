@@ -36,6 +36,8 @@ namespace SavingTracker.UI.Services
                 .TwoWays();
             config.NewConfig<ReturnDepositModel, ReturnDepositDto>()
                 .TwoWays();
+            config.NewConfig<BankModel, BankDto>()
+                .TwoWays();
         }
     }
 }

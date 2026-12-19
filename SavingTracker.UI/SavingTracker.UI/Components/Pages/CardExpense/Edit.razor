@@ -15,10 +15,10 @@
             <AutoSelect @bind-Value="Model.SavingsPlanId" Items="SavingsPlans" Label="Savings Plan" For="@(() => Model.SavingsPlanId)" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudTextField @bind-Value="Model.Description" Label="Description" For="@(() => Model.Description)" Variant="Variant.Outlined" />
+            <MudTextField @bind-Value="Model.Description" Label="Description" For="@(() => Model.Description)" Required="true" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudTextField @bind-Value="Model.Amount" Label="Amount" For="@(() => Model.Amount)" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
+            <MudTextField @bind-Value="Model.Amount" Label="Amount" For="@(() => Model.Amount)" Required="true" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudDatePicker @bind-Date="Model.Date" Label="Purchase Date" ShowToolbar="false" DateFormat="@Model.GetDateFormat(nameof(Model.Date))" />
@@ -62,7 +62,7 @@
             Categories = categories.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
 
             var withdrawals = await withdrawalService.GetAll(appCancellation.Token);
-            Withdrawals = withdrawals.Select(x => new LookUpModel { Id = x.Id, Name = $"{x.Date:dd/MM/yyyy} — R{x.Amount:N0}" }).ToList();
+            Withdrawals = withdrawals.Select(x => new LookUpModel { Id = x.Id, Name = $"{x.Date?.ToString("d MMMM yyyy") ?? ""} — R{x.Amount:N0}" }).ToList();
 
             await InvokeAsync(StateHasChanged);
         }

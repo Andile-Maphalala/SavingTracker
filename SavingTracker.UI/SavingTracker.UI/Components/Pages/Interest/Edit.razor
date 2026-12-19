@@ -6,6 +6,7 @@
 
 @inject IInterestService service
 @inject ISavingsPlanService savingsPlanService
+@inject IBankService bankService
 
 <AutoForm TModel="InterestModel" Model="Model" FormMode="FormMode" OnSubmit="Submit" OnCancel="Cancel">
     <MudGrid>
@@ -13,13 +14,18 @@
             <AutoSelect @bind-Value="Model.SavingsPlanId" Items="SavingsPlans" Label="Savings Plan" For="@(() => Model.SavingsPlanId)" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudTextField @bind-Value="Model.Amount" Label="Amount" For="@(() => Model.Amount)" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
+            <MudTextField @bind-Value="Model.Amount" Label="Amount" For="@(() => Model.Amount)" Required="true" Variant="Variant.Outlined" Adornment="Adornment.Start" AdornmentText="R" />
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudDatePicker @bind-Date="Model.Date" Label="Interest Date" ShowToolbar="false" DateFormat="@Model.GetDateFormat(nameof(Model.Date))" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudTextField @bind-Value="Model.Bank" Label="Bank" For="@(() => Model.Bank)" Variant="Variant.Outlined" />
+            <MudSelect T="int?" @bind-Value="Model.BankId" Label="Bank (optional)" Variant="Variant.Outlined" Clearable="true">
+                @foreach (var bank in Banks)
+                {
+                    <MudSelectItem T="int?" Value="@((int?)bank.Id)">@bank.Name</MudSelectItem>
+                }
+            </MudSelect>
         </MudItem>
         <MudItem xs="12" sm="6">
             <MudTextField @bind-Value="Model.Note" Label="Note" For="@(() => Model.Note)" Variant="Variant.Outlined" />
@@ -38,6 +44,7 @@
     public FormModeEnum FormMode { get; set; }
 
     private List<LookUpModel> SavingsPlans = new List<LookUpModel>();
+    private List<LookUpModel> Banks = new List<LookUpModel>();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -45,6 +52,9 @@
         {
             var plans = await savingsPlanService.GetAll(appCancellation.Token);
             SavingsPlans = plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+
+            var banks = await bankService.GetAll(appCancellation.Token);
+            Banks = banks.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
 
             await InvokeAsync(StateHasChanged);
         }
