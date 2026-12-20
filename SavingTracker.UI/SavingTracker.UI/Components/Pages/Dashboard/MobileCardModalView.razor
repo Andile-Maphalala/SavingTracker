@@ -132,7 +132,7 @@ else
     private string GetDecimalStyle(object? value, PropertyInfo property)
     {
         var attr = property.GetCustomAttribute<CustomColumnAttribute>();
-        var color = ColorHelper.Black;
+        var color = "#ffffff";
 
         if (attr?.ConditionalColor != null)
         {
