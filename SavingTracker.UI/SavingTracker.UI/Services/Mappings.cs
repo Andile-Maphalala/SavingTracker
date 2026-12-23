@@ -44,6 +44,10 @@ namespace SavingTracker.UI.Services
                 .TwoWays();
             config.NewConfig<WithdrawalStatsModel, WithdrawalStatsDto>()
                 .TwoWays();
+            config.NewConfig<DailySpendModel, DailySpendDto>()
+                .TwoWays();
+            config.NewConfig<TopExpenseModel, TopExpenseDto>()
+                .TwoWays();
         }
     }
 }

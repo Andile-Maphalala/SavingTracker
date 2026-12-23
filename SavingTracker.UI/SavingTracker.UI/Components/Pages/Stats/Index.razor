@@ -26,6 +26,23 @@
     </MudGrid>
 
     <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Total Money Available</MudText>
+                @if (Loading)
+                {
+                    <MudProgressLinear Indeterminate="true" Class="my-7" />
+                }
+                else if (Cashflow.Count > 0)
+                {
+                    <MudChart ChartType="ChartType.Line" ChartSeries="BalanceSeries" XAxisLabels="LineLabels" Width="100%" Height="300px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info">No activity recorded for this plan yet.</MudAlert>
+                }
+            </MudPaper>
+        </MudItem>
         <MudItem xs="12" lg="7">
             <MudPaper Class="pa-4">
                 <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Money In vs Out</MudText>
@@ -50,9 +67,9 @@
                 {
                     <MudProgressLinear Indeterminate="true" Class="my-7" />
                 }
-                else if (DonutSeries.Count > 0)
+                else if (DonutData.Length > 0)
                 {
-                    <MudChart ChartType="ChartType.Donut" ChartSeries="DonutSeries" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
+                    <MudChart ChartType="ChartType.Donut" InputData="DonutData" InputLabels="DonutLabels" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
                 }
                 else
                 {
@@ -84,13 +101,23 @@
         new ChartSeries { Name = "Money Out", Data = Cashflow.Select(p => (double)p.MoneyOut).ToArray() }
     };
 
+    private List<ChartSeries> BalanceSeries => new List<ChartSeries>
+    {
+        new ChartSeries
+        {
+            Name = "Total Money Available",
+            Data = Cashflow.Select(p => (double)p.Balance).ToArray(),
+            LineDisplayType = LineDisplayType.Area
+        }
+    };
+
     private string[] LineLabels => Cashflow.Select(p => p.Month.ToString("MMM yy")).ToArray();
 
     private ChartOptions LineChartOptions => new ChartOptions { XAxisLines = true, YAxisLines = true };
 
-    private List<ChartSeries> DonutSeries => SpendByCategory
-        .Select(b => new ChartSeries { Name = b.CategoryName, Data = new[] { (double)b.Amount } })
-        .ToList();
+    private double[] DonutData => SpendByCategory.Select(b => (double)b.Amount).ToArray();
+
+    private string[] DonutLabels => SpendByCategory.Select(b => b.CategoryName).ToArray();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
