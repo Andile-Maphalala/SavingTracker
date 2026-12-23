@@ -3023,6 +3023,10 @@
           "moneyOut": {
             "type": "number",
             "format": "double"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -3111,6 +3115,20 @@
           "frequencyName": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DailySpendDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -3442,6 +3460,28 @@
         },
         "additionalProperties": false
       },
+      "TopExpenseDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "UserDetailsDto": {
         "type": "object",
         "properties": {
@@ -3630,10 +3670,32 @@
             "type": "number",
             "format": "double"
           },
+          "expenseCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageExpense": {
+            "type": "number",
+            "format": "double"
+          },
           "categoryBreakdown": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CategorySpendDto"
+            },
+            "nullable": true
+          },
+          "dailySpend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailySpendDto"
+            },
+            "nullable": true
+          },
+          "topExpenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopExpenseDto"
             },
             "nullable": true
           }

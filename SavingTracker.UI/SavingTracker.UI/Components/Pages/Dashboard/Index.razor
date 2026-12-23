@@ -112,21 +112,42 @@
                 </MudGrid>
             </MudItem>
             <MudItem xs="12">
-                <MudPaper Class="pa-4">
-                    <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Money In vs Out — Last 12 Months</MudText>
-                    @if (Loading)
-                    {
-                        <MudProgressLinear Indeterminate="true" Class="my-7" />
-                    }
-                    else if (Cashflow.Count > 0)
-                    {
-                        <MudChart ChartType="ChartType.Line" ChartSeries="LineSeries" XAxisLabels="LineLabels" Width="100%" Height="320px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
-                    }
-                    else
-                    {
-                        <MudAlert Severity="Severity.Info">No money in or out recorded for this plan yet.</MudAlert>
-                    }
-                </MudPaper>
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" lg="6">
+                        <MudPaper Class="pa-4">
+                            <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Total Money Available</MudText>
+                            @if (Loading)
+                            {
+                                <MudProgressLinear Indeterminate="true" Class="my-7" />
+                            }
+                            else if (Cashflow.Count > 0)
+                            {
+                                <MudChart ChartType="ChartType.Line" ChartSeries="BalanceSeries" XAxisLabels="LineLabels" Width="100%" Height="300px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
+                            }
+                            else
+                            {
+                                <MudAlert Severity="Severity.Info">No activity recorded for this plan yet.</MudAlert>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" lg="6">
+                        <MudPaper Class="pa-4">
+                            <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Money In vs Out — Last 12 Months</MudText>
+                            @if (Loading)
+                            {
+                                <MudProgressLinear Indeterminate="true" Class="my-7" />
+                            }
+                            else if (Cashflow.Count > 0)
+                            {
+                                <MudChart ChartType="ChartType.Line" ChartSeries="LineSeries" XAxisLabels="LineLabels" Width="100%" Height="320px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
+                            }
+                            else
+                            {
+                                <MudAlert Severity="Severity.Info">No money in or out recorded for this plan yet.</MudAlert>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                </MudGrid>
             </MudItem>
             <MudItem xs="12">
                     @if (IsMobile)
@@ -167,6 +188,16 @@
     {
         new ChartSeries { Name = "Money In", Data = Cashflow.Select(p => (double)p.MoneyIn).ToArray() },
         new ChartSeries { Name = "Money Out", Data = Cashflow.Select(p => (double)p.MoneyOut).ToArray() }
+    };
+
+    private List<ChartSeries> BalanceSeries => new List<ChartSeries>
+    {
+        new ChartSeries
+        {
+            Name = "Total Money Available",
+            Data = Cashflow.Select(p => (double)p.Balance).ToArray(),
+            LineDisplayType = LineDisplayType.Area
+        }
     };
 
     private string[] LineLabels => Cashflow.Select(p => p.Month.ToString("MMM yy")).ToArray();

@@ -44,11 +44,58 @@
                     </MudItem>
                 </MudGrid>
 
-                @if (DonutSeries.Count > 0)
+                <MudStack Spacing="1">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Used so far
+                            @if (Stats.ExpenseCount > 0)
+                            {
+                                <text> — @Stats.ExpenseCount @(Stats.ExpenseCount == 1 ? "purchase" : "purchases"), avg R @Stats.AverageExpense.ToString("N2")</text>
+                            }
+                        </MudText>
+                        <MudText Typo="Typo.body2">@UsedPercent.ToString("N0")%</MudText>
+                    </MudStack>
+                    <MudProgressLinear Value="@UsedPercent" Color="Color.Primary" Size="Size.Medium" />
+                </MudStack>
+
+                @if (DonutData.Length > 0)
                 {
-                    <MudChart ChartType="ChartType.Donut" ChartSeries="DonutSeries" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
+                    <MudText Typo="Typo.subtitle1" Style="font-weight:500;">Spend by Category</MudText>
+                    <MudChart ChartType="ChartType.Donut" InputData="DonutData" InputLabels="DonutLabels" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
                 }
-                else
+
+                @if (Stats.DailySpend.Count > 0)
+                {
+                    <MudText Typo="Typo.subtitle1" Style="font-weight:500;">Spending Over Time</MudText>
+                    <MudChart ChartType="ChartType.Bar" ChartSeries="DailySeries" XAxisLabels="DailyLabels" Width="100%" Height="260px" LegendPosition="Position.Bottom" />
+                }
+
+                @if (Stats.TopExpenses.Count > 0)
+                {
+                    <MudText Typo="Typo.subtitle1" Style="font-weight:500;">Largest Expenses</MudText>
+                    <MudSimpleTable Dense="true" Bordered="true" Class="mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th style="text-align:right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Stats.TopExpenses)
+                            {
+                                <tr>
+                                    <td>@t.Date.ToString("d MMM")</td>
+                                    <td>@t.CategoryName</td>
+                                    <td>@t.Description</td>
+                                    <td style="text-align:right;">R @t.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+                else if (Stats.ExpenseCount == 0)
                 {
                     <MudAlert Severity="Severity.Info">No card expenses linked to this withdrawal yet.</MudAlert>
                 }
@@ -69,20 +116,34 @@
 
     private WithdrawalStatsModel? Stats;
     private bool Loading = true;
-    private List<ChartSeries> DonutSeries = new List<ChartSeries>();
+
+    private double[] DonutData = Array.Empty<double>();
+    private string[] DonutLabels = Array.Empty<string>();
+
+    private List<ChartSeries> DailySeries => new List<ChartSeries>
+    {
+        new ChartSeries { Name = "Spend", Data = Stats!.DailySpend.Select(d => (double)d.Amount).ToArray() }
+    };
+
+    private string[] DailyLabels => Stats!.DailySpend.Select(d => d.Date.ToString("d MMM")).ToArray();
+
+    private double UsedPercent => Stats != null && Stats.Amount > 0
+        ? (double)(Stats.TotalExpenses / Stats.Amount * 100m)
+        : 0;
 
     protected override async Task OnInitializedAsync()
     {
         Stats = await statsService.GetWithdrawalStats(WithdrawalId, appCancellation.Token);
 
-        DonutSeries = Stats.CategoryBreakdown
-            .Select(b => new ChartSeries { Name = b.CategoryName, Data = new[] { (double)b.Amount } })
-            .ToList();
-
+        var data = Stats.CategoryBreakdown.Select(b => (double)b.Amount).ToList();
+        var labels = Stats.CategoryBreakdown.Select(b => b.CategoryName).ToList();
         if (Stats.Leftover > 0)
         {
-            DonutSeries.Add(new ChartSeries { Name = "Leftover", Data = new[] { (double)Stats.Leftover } });
+            data.Add((double)Stats.Leftover);
+            labels.Add("Leftover");
         }
+        DonutData = data.ToArray();
+        DonutLabels = labels.ToArray();
 
         Loading = false;
     }

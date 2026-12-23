@@ -19,24 +19,26 @@ namespace SavingTraker.App.Services
                 from = FirstOfMonth(DateTime.UtcNow).AddMonths(-(months - 1));
             }
 
+            // All-time records (no date filter) so the running balance starts at plan inception,
+            // even when the requested window is shorter.
             var contributions = await db.Contributions
-                .Where(c => c.Member.SavingsPlanId == savingsPlanId && (from == null || c.Date >= from.Value))
+                .Where(c => c.Member.SavingsPlanId == savingsPlanId)
                 .Select(c => new { c.Date, c.Amount })
                 .ToListAsync(cancellationToken);
             var interests = await db.Interests
-                .Where(i => i.SavingsPlanId == savingsPlanId && (from == null || i.Date >= from.Value))
+                .Where(i => i.SavingsPlanId == savingsPlanId)
                 .Select(i => new { i.Date, i.Amount })
                 .ToListAsync(cancellationToken);
             var withdrawals = await db.Withdrawals
-                .Where(w => w.SavingsPlanId == savingsPlanId && (from == null || w.Date >= from.Value))
+                .Where(w => w.SavingsPlanId == savingsPlanId)
                 .Select(w => new { w.Date, w.Amount })
                 .ToListAsync(cancellationToken);
             var returns = await db.ReturnDeposits
-                .Where(r => r.SavingsPlanId == savingsPlanId && (from == null || r.Date >= from.Value))
+                .Where(r => r.SavingsPlanId == savingsPlanId)
                 .Select(r => new { r.Date, r.Amount })
                 .ToListAsync(cancellationToken);
 
-            var buckets = new Dictionary<DateTime, CashflowPointDto>();
+            var buckets = new SortedDictionary<DateTime, CashflowPointDto>();
 
             void Add(DateTime date, decimal amount, bool isMoneyIn)
             {
@@ -73,15 +75,44 @@ namespace SavingTraker.App.Services
                 Add(w.Date, w.Amount, false);
             }
 
-            var start = from ?? (buckets.Count > 0 ? buckets.Keys.Min() : FirstOfMonth(DateTime.UtcNow));
+            // Running account balance (contributions + interest + returns - withdrawals) over all months.
+            decimal running = 0m;
+            foreach (var month in buckets.Keys)
+            {
+                running += buckets[month].MoneyIn - buckets[month].MoneyOut;
+                buckets[month].Balance = running;
+            }
+
+            var start = from ?? (buckets.Count > 0 ? buckets.Keys.First() : FirstOfMonth(DateTime.UtcNow));
             var end = FirstOfMonth(DateTime.UtcNow);
 
+            // Emit the window months, carrying the balance forward through gaps so the
+            // first window point already includes everything that happened before it.
             var result = new List<CashflowPointDto>();
-            for (var month = start; month <= end; month = month.AddMonths(1))
+            var cursor = start;
+            decimal carry = 0m;
+            foreach (var month in buckets.Keys)
             {
-                result.Add(buckets.TryGetValue(month, out var existing)
-                    ? existing
-                    : new CashflowPointDto { Month = month });
+                while (cursor < month)
+                {
+                    if (cursor >= start && cursor <= end)
+                    {
+                        result.Add(new CashflowPointDto { Month = cursor, Balance = carry });
+                    }
+                    cursor = cursor.AddMonths(1);
+                }
+
+                carry = buckets[month].Balance;
+                if (cursor >= start && cursor <= end)
+                {
+                    result.Add(buckets[month]);
+                }
+                cursor = cursor.AddMonths(1);
+            }
+            while (cursor <= end)
+            {
+                result.Add(new CashflowPointDto { Month = cursor, Balance = carry });
+                cursor = cursor.AddMonths(1);
             }
 
             return result;
@@ -110,19 +141,52 @@ namespace SavingTraker.App.Services
             var withdrawal = await db.Withdrawals.FindAsync(withdrawalId, cancellationToken)
                 ?? throw new NotFoundException("Withdrawal", withdrawalId);
 
-            var breakdown = await db.CardExpenses
+            var expenses = await db.CardExpenses
                 .Where(ce => ce.WithdrawalId == withdrawalId)
-                .GroupBy(ce => new { ce.ExpenseCategoryId, ce.ExpenseCategory.Name })
+                .Select(ce => new
+                {
+                    ce.Date,
+                    ce.Description,
+                    ce.Amount,
+                    ce.ExpenseCategoryId,
+                    CategoryName = ce.ExpenseCategory.Name
+                })
+                .OrderByDescending(ce => ce.Amount)
+                .ToListAsync(cancellationToken);
+
+            var totalExpenses = expenses.Sum(e => e.Amount);
+
+            var breakdown = expenses
+                .GroupBy(e => new { e.ExpenseCategoryId, e.CategoryName })
                 .Select(g => new CategorySpendDto
                 {
                     CategoryId = g.Key.ExpenseCategoryId,
-                    CategoryName = g.Key.Name,
-                    Amount = g.Sum(ce => ce.Amount)
+                    CategoryName = g.Key.CategoryName,
+                    Amount = g.Sum(x => x.Amount)
                 })
                 .OrderByDescending(x => x.Amount)
-                .ToListAsync(cancellationToken);
+                .ToList();
 
-            var totalExpenses = breakdown.Sum(b => b.Amount);
+            var daily = expenses
+                .GroupBy(e => e.Date.Date)
+                .Select(g => new DailySpendDto
+                {
+                    Date = g.Key,
+                    Amount = g.Sum(x => x.Amount)
+                })
+                .OrderBy(x => x.Date)
+                .ToList();
+
+            var top = expenses
+                .Take(5)
+                .Select(e => new TopExpenseDto
+                {
+                    Date = e.Date,
+                    Description = e.Description,
+                    CategoryName = e.CategoryName,
+                    Amount = e.Amount
+                })
+                .ToList();
 
             return new WithdrawalStatsDto
             {
@@ -132,7 +196,11 @@ namespace SavingTraker.App.Services
                 Note = withdrawal.Note,
                 TotalExpenses = totalExpenses,
                 Leftover = withdrawal.Amount - totalExpenses,
-                CategoryBreakdown = breakdown
+                ExpenseCount = expenses.Count,
+                AverageExpense = expenses.Count > 0 ? Math.Round(totalExpenses / expenses.Count, 2) : 0m,
+                CategoryBreakdown = breakdown,
+                DailySpend = daily,
+                TopExpenses = top
             };
         }
 
