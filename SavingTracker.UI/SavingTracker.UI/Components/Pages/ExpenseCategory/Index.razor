@@ -4,19 +4,44 @@
 @using SavingTracker.UI.Components.CustomComponents
 @using SavingTracker.UI.Models.CRUDs
 @using SavingTracker.UI.Models.Common
+@using SavingTracker.UI.Models.Lookups
 @using SavingTraker.App.Interfaces
 @using Microsoft.AspNetCore.Authorization
 
 @inject IDialogService dialogService
 @inject IExpenseCategoryService service
+@inject ISavingsPlanService savingsPlanService
 
 <MudPaper Class="p-4">
+    <MudItem xs="12" sm="4" Class="mb-4">
+        <AutoSelect TValue="int" Value="SelectedPlanId" Items="PlanFilters" Label="Filter by Savings Plan" For="@(() => SelectedPlanId)" Variant="Variant.Outlined" ValueChanged="OnPlanFilterChange" />
+    </MudItem>
     <AutoTable @ref="tableRef" TItem="ExpenseCategoryModel" OnAction="Actions" LoadData="LoadData" />
 </MudPaper>
 
 @code {
     AutoTable<ExpenseCategoryModel> tableRef;
     private List<ExpenseCategoryModel> Data = new List<ExpenseCategoryModel>();
+
+    private int SelectedPlanId { get; set; } = 0;
+    private List<LookUpModel> PlanFilters = new List<LookUpModel>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var plans = await savingsPlanService.GetAll(appCancellation.Token);
+            PlanFilters.Add(new LookUpModel { Id = 0, Name = "All Plans" });
+            PlanFilters.AddRange(plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }));
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnPlanFilterChange(int value)
+    {
+        SelectedPlanId = value;
+        await tableRef?.RefreshTable();
+    }
 
     private async Task Actions(ActionModel<ExpenseCategoryModel> item)
     {
@@ -43,7 +68,7 @@
 
     private async Task<List<ExpenseCategoryModel>> LoadData()
     {
-        Data = await service.GetAll(appCancellation.Token);
+        Data = await service.GetAll(SelectedPlanId == 0 ? null : SelectedPlanId, appCancellation.Token);
         return Data;
     }
 }

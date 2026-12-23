@@ -13,9 +13,9 @@ namespace SavingTracker.UI.Services
             return result;
         }
 
-        public async Task<List<ExpenseCategoryModel>> GetAll(CancellationToken cancellationToken)
+        public async Task<List<ExpenseCategoryModel>> GetAll(int? savingsPlanId, CancellationToken cancellationToken)
         {
-            var result = await apiClient.ApiExpenseCategoryGetAllAsync(cancellationToken);
+            var result = await apiClient.ApiExpenseCategoryGetAllAsync(savingsPlanId, cancellationToken);
             var mappedResult = mapper.Map<List<ExpenseCategoryModel>>(result);
             return mappedResult;
         }

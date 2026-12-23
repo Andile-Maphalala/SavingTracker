@@ -23,7 +23,9 @@ namespace SavingTraker.App.Services
                     ExpenseCategoryName = ce.ExpenseCategory.Name,
                     Date = ce.Date,
                     Description = ce.Description,
-                    Amount = ce.Amount
+                    Amount = ce.Amount,
+                    WithdrawalDate = ce.Withdrawal != null ? ce.Withdrawal.Date : (DateTime?)null,
+                    WithdrawalAmount = ce.Withdrawal != null ? ce.Withdrawal.Amount : (decimal?)null
                 }).OrderByDescending(ce => ce.Date).ToListAsync(cancellationToken);
         }
 
@@ -40,7 +42,9 @@ namespace SavingTraker.App.Services
                     ExpenseCategoryName = ce.ExpenseCategory.Name,
                     Date = ce.Date,
                     Description = ce.Description,
-                    Amount = ce.Amount
+                    Amount = ce.Amount,
+                    WithdrawalDate = ce.Withdrawal != null ? ce.Withdrawal.Date : (DateTime?)null,
+                    WithdrawalAmount = ce.Withdrawal != null ? ce.Withdrawal.Amount : (decimal?)null
                 }).OrderByDescending(ce => ce.Date).ToListAsync(cancellationToken);
         }
 
@@ -57,7 +61,9 @@ namespace SavingTraker.App.Services
                     ExpenseCategoryName = ce.ExpenseCategory.Name,
                     Date = ce.Date,
                     Description = ce.Description,
-                    Amount = ce.Amount
+                    Amount = ce.Amount,
+                    WithdrawalDate = ce.Withdrawal != null ? ce.Withdrawal.Date : (DateTime?)null,
+                    WithdrawalAmount = ce.Withdrawal != null ? ce.Withdrawal.Amount : (decimal?)null
                 }).OrderByDescending(ce => ce.Date).ToListAsync(cancellationToken);
         }
 
@@ -70,6 +76,9 @@ namespace SavingTraker.App.Services
             }
 
             var category = await db.ExpenseCategories.FindAsync(entity.ExpenseCategoryId, cancellationToken);
+            var withdrawal = entity.WithdrawalId != null
+                ? await db.Withdrawals.FindAsync(entity.WithdrawalId, cancellationToken)
+                : null;
 
             return new CardExpenseDto
             {
@@ -80,7 +89,9 @@ namespace SavingTraker.App.Services
                 ExpenseCategoryName = category?.Name,
                 Date = entity.Date,
                 Description = entity.Description,
-                Amount = entity.Amount
+                Amount = entity.Amount,
+                WithdrawalDate = withdrawal?.Date,
+                WithdrawalAmount = withdrawal?.Amount
             };
         }
 

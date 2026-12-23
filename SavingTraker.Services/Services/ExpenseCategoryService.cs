@@ -11,13 +11,16 @@ namespace SavingTraker.App.Services
     public class ExpenseCategoryService(IUserInfo userInfo, AppDbContext db) : IExpenseCategoryService
     {
 
-        public async Task<List<ExpenseCategoryDto>> GetAll(CancellationToken cancellationToken)
+        public async Task<List<ExpenseCategoryDto>> GetAll(int? savingsPlanId, CancellationToken cancellationToken)
         {
             return await db.ExpenseCategories
                 .Select(ec => new ExpenseCategoryDto
                 {
                     Id = ec.Id,
-                    Name = ec.Name
+                    Name = ec.Name,
+                    TotalSpent = ec.CardExpenses
+                        .Where(ce => savingsPlanId == null || ce.SavingsPlanId == savingsPlanId.Value)
+                        .Sum(ce => ce.Amount)
                 }).OrderBy(ec => ec.Name).ToListAsync(cancellationToken);
         }
 

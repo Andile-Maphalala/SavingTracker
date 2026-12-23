@@ -319,6 +319,22 @@ else
                 builder.CloseComponent();
             });
         }
+        if (ShouldShowAction(FormModeEnum.Stats))
+        {
+            crudColumns.Add(item => builder =>
+            {
+                builder.OpenComponent<MudButton>(0);
+                builder.AddAttribute(1, "Color", Color.Tertiary);
+                builder.AddAttribute(2, "Variant", Variant.Outlined);
+                builder.AddAttribute(3, "OnClick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnAction.InvokeAsync(new ActionModel<TItem> { Item = item, Mode = FormModeEnum.Stats })));
+                builder.AddAttribute(4, "StartIcon", Icons.Material.Filled.Insights);
+                builder.AddAttribute(5, "ChildContent", (RenderFragment)(b =>
+                {
+                    b.AddContent(6, "Stats");
+                }));
+                builder.CloseComponent();
+            });
+        }
         if (ShouldShowAction(FormModeEnum.Update) && IsAdmin)
         {
             crudColumns.Add(item => builder =>
@@ -331,6 +347,22 @@ else
                 builder.AddAttribute(5, "ChildContent", (RenderFragment)(b =>
                 {
                     b.AddContent(6, "Edit");
+                }));
+                builder.CloseComponent();
+            });
+        }
+        if (ShouldShowAction(FormModeEnum.Copy) && IsAdmin)
+        {
+            crudColumns.Add(item => builder =>
+            {
+                builder.OpenComponent<MudButton>(0);
+                builder.AddAttribute(1, "Color", Color.Secondary);
+                builder.AddAttribute(2, "Variant", Variant.Outlined);
+                builder.AddAttribute(3, "OnClick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OnAction.InvokeAsync(new ActionModel<TItem> { Item = item, Mode = FormModeEnum.Copy })));
+                builder.AddAttribute(4, "StartIcon", Icons.Material.Filled.ContentCopy);
+                builder.AddAttribute(5, "ChildContent", (RenderFragment)(b =>
+                {
+                    b.AddContent(6, "Copy");
                 }));
                 builder.CloseComponent();
             });

@@ -11,28 +11,64 @@
 @inject IWithdrawalService service
 
 <MudPaper Class="p-4">
-    <AutoTable @ref="tableRef" TItem="WithdrawalModel" OnAction="Actions" LoadData="LoadData" />
+    <AutoTable @ref="tableRef" TItem="WithdrawalModel" OnAction="Actions" LoadData="LoadData" ShowAllActionsExceptBulk="false" ActionVisibilities="ActionVisibilities" />
 </MudPaper>
 
 @code {
     AutoTable<WithdrawalModel> tableRef;
     private List<WithdrawalModel> Data = new List<WithdrawalModel>();
 
+    private List<AutotableActionVisibilityModel> ActionVisibilities { get; set; } = new List<AutotableActionVisibilityModel>();
+
+    protected override void OnInitialized()
+    {
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.Create, IsVisible = true });
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.View, IsVisible = true });
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.Update, IsVisible = true });
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.Delete, IsVisible = true });
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.Copy, IsVisible = true });
+        ActionVisibilities.Add(new AutotableActionVisibilityModel { Mode = Models.Enums.FormModeEnum.Stats, IsVisible = true });
+    }
+
     private async Task Actions(ActionModel<WithdrawalModel> item)
     {
         var options = new DialogOptions { CloseOnEscapeKey = true };
-        if (item.Mode == Models.Enums.FormModeEnum.Create)
+        var mode = item.Mode;
+        var model = item.Item;
+
+        if (mode == Models.Enums.FormModeEnum.Create)
         {
-            item.Item = new WithdrawalModel { Date = DateTime.Today };
+            model = new WithdrawalModel { Date = DateTime.Today };
+        }
+        else if (mode == Models.Enums.FormModeEnum.Copy && item.Item != null)
+        {
+            model = new WithdrawalModel
+            {
+                SavingsPlanId = item.Item.SavingsPlanId,
+                Date = item.Item.Date,
+                Amount = item.Item.Amount,
+                Note = item.Item.Note
+            };
+            mode = Models.Enums.FormModeEnum.Create;
+        }
+        else if (mode == Models.Enums.FormModeEnum.Stats && item.Item != null)
+        {
+            var statsOptions = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+            var statsParameters = new DialogParameters<WithdrawalStatsDialog>
+            {
+                { x => x.WithdrawalId, item.Item.Id }
+            };
+            await dialogService.ShowAsync<WithdrawalStatsDialog>("Withdrawal Stats", statsParameters, statsOptions);
+            return;
         }
 
         var parameters = new DialogParameters<Edit>
         {
-            { x => x.Model, item.Item },
-            { x => x.FormMode, item.Mode }
+            { x => x.Model, model },
+            { x => x.FormMode, mode }
         };
 
-        var dialog = await dialogService.ShowAsync<Edit>(item.Mode.ToString(), parameters, options);
+        var dialog = await dialogService.ShowAsync<Edit>(mode.ToString(), parameters, options);
         var result = await dialog.Result;
 
         if (!result.Canceled)

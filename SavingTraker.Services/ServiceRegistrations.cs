@@ -25,6 +25,7 @@ namespace SavingTraker.App
             services.AddScoped<IContributionTypeService, ContributionTypeService>();
             services.AddScoped<ISavingsPlanService, SavingsPlanService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IStatsService, StatsService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserSavingPlanService, UserSavingPlanService>();
 

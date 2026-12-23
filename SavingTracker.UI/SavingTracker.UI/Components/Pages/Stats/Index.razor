@@ -1,0 +1,136 @@
+@page "/stats";
+@attribute [Authorize]
+
+@using SavingTracker.UI.Components.CustomComponents
+@using SavingTracker.UI.Models.Lookups
+@using SavingTracker.UI.Models.Summary
+@using SavingTraker.App.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@inject ISavingsPlanService savingsPlanService
+@inject IStatsService statsService
+
+<PageTitle>Stats</PageTitle>
+
+<MudContainer Class="mt-4 px-4" MaxWidth="MaxWidth.False">
+
+    <MudText Typo="Typo.h6" Style="font-weight:500;" Class="mb-4">Stats</MudText>
+
+    <MudGrid Spacing="2">
+        <MudItem xs="12" sm="4">
+            <AutoSelect TValue="int" Value="SelectedPlanId" Items="Plans" Label="Savings Plan" For="@(() => SelectedPlanId)" Variant="Variant.Outlined" ValueChanged="OnPlanSelect" />
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <AutoSelect TValue="int" Value="SelectedPeriod" Items="Periods" Label="Period" For="@(() => SelectedPeriod)" Variant="Variant.Outlined" ValueChanged="OnPeriodSelect" />
+        </MudItem>
+    </MudGrid>
+
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" lg="7">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Money In vs Out</MudText>
+                @if (Loading)
+                {
+                    <MudProgressLinear Indeterminate="true" Class="my-7" />
+                }
+                else if (Cashflow.Count > 0)
+                {
+                    <MudChart ChartType="ChartType.Line" ChartSeries="LineSeries" XAxisLabels="LineLabels" Width="100%" Height="320px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info">No money in or out recorded for this plan yet.</MudAlert>
+                }
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" lg="5">
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Card Spend by Category</MudText>
+                @if (Loading)
+                {
+                    <MudProgressLinear Indeterminate="true" Class="my-7" />
+                }
+                else if (DonutSeries.Count > 0)
+                {
+                    <MudChart ChartType="ChartType.Donut" ChartSeries="DonutSeries" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info">No card expenses recorded for this plan yet.</MudAlert>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private int SelectedPlanId { get; set; }
+    private int SelectedPeriod { get; set; } = 12;
+
+    private List<LookUpModel> Plans = new List<LookUpModel>();
+    private List<LookUpModel> Periods = new List<LookUpModel>
+    {
+        new LookUpModel { Id = 12, Name = "Last 12 Months" },
+        new LookUpModel { Id = 0, Name = "All Time" }
+    };
+
+    private List<CashflowPointModel> Cashflow = new List<CashflowPointModel>();
+    private List<CategorySpendModel> SpendByCategory = new List<CategorySpendModel>();
+    private bool Loading = true;
+
+    private List<ChartSeries> LineSeries => new List<ChartSeries>
+    {
+        new ChartSeries { Name = "Money In", Data = Cashflow.Select(p => (double)p.MoneyIn).ToArray() },
+        new ChartSeries { Name = "Money Out", Data = Cashflow.Select(p => (double)p.MoneyOut).ToArray() }
+    };
+
+    private string[] LineLabels => Cashflow.Select(p => p.Month.ToString("MMM yy")).ToArray();
+
+    private ChartOptions LineChartOptions => new ChartOptions { XAxisLines = true, YAxisLines = true };
+
+    private List<ChartSeries> DonutSeries => SpendByCategory
+        .Select(b => new ChartSeries { Name = b.CategoryName, Data = new[] { (double)b.Amount } })
+        .ToList();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var plans = await savingsPlanService.GetAll(appCancellation.Token);
+            Plans = plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
+            SelectedPlanId = Plans.FirstOrDefault()?.Id ?? 0;
+            await Refresh();
+        }
+    }
+
+    private async Task OnPlanSelect(int value)
+    {
+        SelectedPlanId = value;
+        await Refresh();
+    }
+
+    private async Task OnPeriodSelect(int value)
+    {
+        SelectedPeriod = value;
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        if (SelectedPlanId == 0)
+        {
+            return;
+        }
+
+        Loading = true;
+        await InvokeAsync(StateHasChanged);
+
+        var cashflowTask = statsService.GetCashflow(SelectedPlanId, SelectedPeriod, appCancellation.Token);
+        var categoryTask = statsService.GetSpendByCategory(SelectedPlanId, appCancellation.Token);
+        Cashflow = await cashflowTask;
+        SpendByCategory = await categoryTask;
+
+        Loading = false;
+        await InvokeAsync(StateHasChanged);
+    }
+}

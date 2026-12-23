@@ -38,6 +38,12 @@ namespace SavingTracker.UI.Services
                 .TwoWays();
             config.NewConfig<BankModel, BankDto>()
                 .TwoWays();
+            config.NewConfig<CashflowPointModel, CashflowPointDto>()
+                .TwoWays();
+            config.NewConfig<CategorySpendModel, CategorySpendDto>()
+                .TwoWays();
+            config.NewConfig<WithdrawalStatsModel, WithdrawalStatsDto>()
+                .TwoWays();
         }
     }
 }
