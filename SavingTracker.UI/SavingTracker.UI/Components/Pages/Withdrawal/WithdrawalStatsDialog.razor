@@ -1,0 +1,91 @@
+@using SavingTracker.UI.Models.Summary
+@using SavingTraker.App.Interfaces
+
+@inject IStatsService statsService
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Withdrawal Stats</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (Loading)
+        {
+            <MudProgressLinear Indeterminate="true" Class="my-4" />
+        }
+        else if (Stats != null)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    @Stats.Date.ToString("d MMMM yyyy")
+                    @if (!string.IsNullOrEmpty(Stats.Note))
+                    {
+                        <text> — @Stats.Note</text>
+                    }
+                </MudText>
+
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="4">
+                        <MudPaper Class="pa-3" Style="background-color: rgba(255,255,255,0.04);">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">Withdrawn</MudText>
+                            <MudText Typo="Typo.h6">R @Stats.Amount.ToString("N2")</MudText>
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudPaper Class="pa-3" Style="background-color: rgba(255,255,255,0.04);">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">Used</MudText>
+                            <MudText Typo="Typo.h6">R @Stats.TotalExpenses.ToString("N2")</MudText>
+                        </MudPaper>
+                    </MudItem>
+                    <MudItem xs="12" sm="4">
+                        <MudPaper Class="pa-3" Style="background-color: rgba(255,255,255,0.04);">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">Leftover</MudText>
+                            <MudText Typo="Typo.h6">R @Stats.Leftover.ToString("N2")</MudText>
+                        </MudPaper>
+                    </MudItem>
+                </MudGrid>
+
+                @if (DonutSeries.Count > 0)
+                {
+                    <MudChart ChartType="ChartType.Donut" ChartSeries="DonutSeries" Width="100%" Height="280px" LegendPosition="Position.Bottom" />
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info">No card expenses linked to this withdrawal yet.</MudAlert>
+                }
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public int WithdrawalId { get; set; }
+
+    private WithdrawalStatsModel? Stats;
+    private bool Loading = true;
+    private List<ChartSeries> DonutSeries = new List<ChartSeries>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Stats = await statsService.GetWithdrawalStats(WithdrawalId, appCancellation.Token);
+
+        DonutSeries = Stats.CategoryBreakdown
+            .Select(b => new ChartSeries { Name = b.CategoryName, Data = new[] { (double)b.Amount } })
+            .ToList();
+
+        if (Stats.Leftover > 0)
+        {
+            DonutSeries.Add(new ChartSeries { Name = "Leftover", Data = new[] { (double)Stats.Leftover } });
+        }
+
+        Loading = false;
+    }
+
+    private void Close() => MudDialog.Close(DialogResult.Ok(true));
+}

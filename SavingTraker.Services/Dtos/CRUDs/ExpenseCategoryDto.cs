@@ -4,5 +4,6 @@ namespace SavingTraker.App.Dtos.CRUDs
     {
         public int Id { get; set; }
         public string Name { get; set; }
+        public decimal TotalSpent { get; set; }
     }
 }

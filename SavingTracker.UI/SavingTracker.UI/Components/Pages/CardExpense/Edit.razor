@@ -27,7 +27,7 @@
             <AutoSelect @bind-Value="Model.ExpenseCategoryId" Items="Categories" Label="Category" For="@(() => Model.ExpenseCategoryId)" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="12">
-            <MudSelect T="int?" @bind-Value="Model.WithdrawalId" Label="Withdrawal (optional)" Variant="Variant.Outlined" Clearable="true">
+            <MudSelect T="int?" @bind-Value="Model.WithdrawalId" Label="Withdrawal (optional)" Variant="Variant.Outlined" Clearable="true" ToStringFunc="GetWithdrawalText">
                 @foreach (var withdrawal in Withdrawals)
                 {
                     <MudSelectItem T="int?" Value="@((int?)withdrawal.Id)">@withdrawal.Name</MudSelectItem>
@@ -58,7 +58,7 @@
             var plans = await savingsPlanService.GetAll(appCancellation.Token);
             SavingsPlans = plans.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
 
-            var categories = await expenseCategoryService.GetAll(appCancellation.Token);
+            var categories = await expenseCategoryService.GetAll(null, appCancellation.Token);
             Categories = categories.Select(x => new LookUpModel { Id = x.Id, Name = x.Name }).ToList();
 
             var withdrawals = await withdrawalService.GetAll(appCancellation.Token);
@@ -66,6 +66,17 @@
 
             await InvokeAsync(StateHasChanged);
         }
+    }
+
+    private string GetWithdrawalText(int? id)
+    {
+        if (id is null)
+        {
+            return string.Empty;
+        }
+
+        var match = Withdrawals.FirstOrDefault(x => x.Id == id.Value);
+        return match?.Name ?? id.Value.ToString();
     }
 
     private async Task Submit()

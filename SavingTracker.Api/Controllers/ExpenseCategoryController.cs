@@ -11,9 +11,9 @@ namespace SavingTracker.Api.Controllers
     public class ExpenseCategoryController(IExpenseCategoryService service) : ControllerBase
     {
         [HttpGet(nameof(GetAll))]
-        public async Task<ActionResult<List<ExpenseCategoryDto>>> GetAll(CancellationToken cancellationToken)
+        public async Task<ActionResult<List<ExpenseCategoryDto>>> GetAll(int? savingsPlanId, CancellationToken cancellationToken)
         {
-            var result = await service.GetAll(cancellationToken);
+            var result = await service.GetAll(savingsPlanId, cancellationToken);
             return Ok(result);
         }
 

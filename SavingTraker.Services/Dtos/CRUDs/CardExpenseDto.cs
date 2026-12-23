@@ -10,5 +10,7 @@ namespace SavingTraker.App.Dtos.CRUDs
         public DateTime Date { get; set; }
         public string Description { get; set; }
         public decimal Amount { get; set; }
+        public DateTime? WithdrawalDate { get; set; }
+        public decimal? WithdrawalAmount { get; set; }
     }
 }

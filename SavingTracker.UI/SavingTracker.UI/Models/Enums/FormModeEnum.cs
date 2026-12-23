@@ -6,6 +6,8 @@
         Update,
         View,
         Delete,
-        BulkCreate
+        BulkCreate,
+        Copy,
+        Stats
     }
 }

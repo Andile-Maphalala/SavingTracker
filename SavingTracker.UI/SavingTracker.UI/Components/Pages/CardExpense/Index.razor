@@ -4,19 +4,44 @@
 @using SavingTracker.UI.Components.CustomComponents
 @using SavingTracker.UI.Models.CRUDs
 @using SavingTracker.UI.Models.Common
+@using SavingTracker.UI.Models.Lookups
 @using SavingTraker.App.Interfaces
 @using Microsoft.AspNetCore.Authorization
 
 @inject IDialogService dialogService
 @inject ICardExpenseService service
+@inject IWithdrawalService withdrawalService
 
 <MudPaper Class="p-4">
+    <MudItem xs="12" sm="4" Class="mb-4">
+        <AutoSelect TValue="int" Value="SelectedWithdrawalId" Items="WithdrawalFilters" Label="Filter by Withdrawal" For="@(() => SelectedWithdrawalId)" Variant="Variant.Outlined" ValueChanged="OnWithdrawalFilterChange" />
+    </MudItem>
     <AutoTable @ref="tableRef" TItem="CardExpenseModel" OnAction="Actions" LoadData="LoadData" />
 </MudPaper>
 
 @code {
     AutoTable<CardExpenseModel> tableRef;
     private List<CardExpenseModel> Data = new List<CardExpenseModel>();
+
+    private int SelectedWithdrawalId { get; set; } = 0;
+    private List<LookUpModel> WithdrawalFilters = new List<LookUpModel>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var withdrawals = await withdrawalService.GetAll(appCancellation.Token);
+            WithdrawalFilters.Add(new LookUpModel { Id = 0, Name = "All Withdrawals" });
+            WithdrawalFilters.AddRange(withdrawals.Select(x => new LookUpModel { Id = x.Id, Name = $"{x.Date?.ToString("d MMMM yyyy") ?? ""} — R{x.Amount:N0}" }));
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnWithdrawalFilterChange(int value)
+    {
+        SelectedWithdrawalId = value;
+        await tableRef?.RefreshTable();
+    }
 
     private async Task Actions(ActionModel<CardExpenseModel> item)
     {
@@ -44,6 +69,10 @@
     private async Task<List<CardExpenseModel>> LoadData()
     {
         Data = await service.GetAll(appCancellation.Token);
+        if (SelectedWithdrawalId != 0)
+        {
+            Data = Data.Where(x => x.WithdrawalId == SelectedWithdrawalId).ToList();
+        }
         return Data;
     }
 }

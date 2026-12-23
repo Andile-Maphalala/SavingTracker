@@ -14,7 +14,7 @@
             <AutoSelect @bind-Value="Model.SavingsPlanId" Items="SavingsPlans" Label="Savings Plan" For="@(() => Model.SavingsPlanId)" Variant="Variant.Outlined" />
         </MudItem>
         <MudItem xs="12" sm="6">
-            <MudSelect T="int?" @bind-Value="Model.BankId" Label="Bank (optional)" Variant="Variant.Outlined" Clearable="true">
+            <MudSelect T="int?" @bind-Value="Model.BankId" Label="Bank (optional)" Variant="Variant.Outlined" Clearable="true" ToStringFunc="GetBankText">
                 @foreach (var bank in Banks)
                 {
                     <MudSelectItem T="int?" Value="@((int?)bank.Id)">@bank.Name</MudSelectItem>
@@ -76,6 +76,17 @@
 
             await InvokeAsync(StateHasChanged);
         }
+    }
+
+    private string GetBankText(int? id)
+    {
+        if (id is null)
+        {
+            return string.Empty;
+        }
+
+        var match = Banks.FirstOrDefault(x => x.Id == id.Value);
+        return match?.Name ?? id.Value.ToString();
     }
 
     private async Task Submit()

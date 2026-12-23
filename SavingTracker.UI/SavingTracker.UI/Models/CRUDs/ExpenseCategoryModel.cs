@@ -9,5 +9,8 @@ namespace SavingTracker.UI.Models.CRUDs
 
         [CustomColumn(DisplayName = "Name", Order = 1)]
         public string Name { get; set; }
+
+        [CustomColumn(DisplayName = "Total Spent", Order = 2, FormatString = "N2")]
+        public decimal TotalSpent { get; set; }
     }
 }

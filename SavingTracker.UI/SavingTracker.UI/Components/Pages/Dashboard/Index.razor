@@ -11,6 +11,7 @@
 @using Microsoft.AspNetCore.Authorization
 
 @inject IDashboardService service;
+@inject IStatsService statsService
 @inject IDialogService dialogService
 @inject ISavingsPlanService savingPlanService
 @inject IContributionTypeService contributionTypeservice
@@ -111,6 +112,23 @@
                 </MudGrid>
             </MudItem>
             <MudItem xs="12">
+                <MudPaper Class="pa-4">
+                    <MudText Typo="Typo.subtitle1" Style="font-weight:500;" Class="mb-2">Money In vs Out — Last 12 Months</MudText>
+                    @if (Loading)
+                    {
+                        <MudProgressLinear Indeterminate="true" Class="my-7" />
+                    }
+                    else if (Cashflow.Count > 0)
+                    {
+                        <MudChart ChartType="ChartType.Line" ChartSeries="LineSeries" XAxisLabels="LineLabels" Width="100%" Height="320px" LegendPosition="Position.Bottom" ChartOptions="LineChartOptions" />
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Info">No money in or out recorded for this plan yet.</MudAlert>
+                    }
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12">
                     @if (IsMobile)
                     {
                         @if (Loading)
@@ -142,6 +160,18 @@
     AutoTable<MemberDashboardSummaryModel> tableRef;
 
     private DashboardSummaryModel Data = new DashboardSummaryModel();
+
+    private List<CashflowPointModel> Cashflow = new List<CashflowPointModel>();
+
+    private List<ChartSeries> LineSeries => new List<ChartSeries>
+    {
+        new ChartSeries { Name = "Money In", Data = Cashflow.Select(p => (double)p.MoneyIn).ToArray() },
+        new ChartSeries { Name = "Money Out", Data = Cashflow.Select(p => (double)p.MoneyOut).ToArray() }
+    };
+
+    private string[] LineLabels => Cashflow.Select(p => p.Month.ToString("MMM yy")).ToArray();
+
+    private ChartOptions LineChartOptions => new ChartOptions { XAxisLines = true, YAxisLines = true };
 
     private string PeriodDescription { get; set; }
 
@@ -255,7 +285,10 @@
         Loading = true;
         await InvokeAsync(StateHasChanged);
 
-        Data = await service.GetDashboardSummary(SelectedPlanId, SelectedFreqency, appCancellation.Token);
+        var summaryTask = service.GetDashboardSummary(SelectedPlanId, SelectedFreqency, appCancellation.Token);
+        var cashflowTask = statsService.GetCashflow(SelectedPlanId, 12, appCancellation.Token);
+        Data = await summaryTask;
+        Cashflow = await cashflowTask;
 
         PeriodDescription = $"{FrequencyName} Expected Income";
 

@@ -27,5 +27,11 @@ namespace SavingTracker.UI.Models.CRUDs
 
         [CustomColumn(DisplayName = "Amount", Order = 6, FormatString = "N2")]
         public decimal Amount { get; set; }
+
+        [CustomColumn(DisplayName = "Withdrawal Date", Order = 7, FormatString = "d MMMM yyyy")]
+        public DateTime? WithdrawalDate { get; set; }
+
+        [CustomColumn(DisplayName = "Withdrawal Amount", Order = 8, FormatString = "N2")]
+        public decimal? WithdrawalAmount { get; set; }
     }
 }
